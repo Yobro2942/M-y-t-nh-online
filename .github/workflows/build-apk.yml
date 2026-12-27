@@ -18,11 +18,11 @@ jobs:
         with:
           node-version: 20
 
-      - name: Cài đặt Java 17 (cần cho Gradle/Android)
+      - name: Cài đặt Java 21 (cần cho Gradle/Android)
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '17'
+          java-version: '21'
 
       - name: Chuẩn bị thư mục web (www) và icon
         run: |
