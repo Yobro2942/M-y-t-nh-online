@@ -1,0 +1,57 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch: # Cho phép bấm nút chạy thủ công trong tab Actions
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Lấy mã nguồn từ repo
+        uses: actions/checkout@v4
+
+      - name: Cài đặt Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Cài đặt Java 17 (cần cho Gradle/Android)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Chuẩn bị thư mục web (www) và icon
+        run: |
+          mkdir -p www
+          cp index.html www/
+          cp 1797669248059.png www/
+
+      - name: Khởi tạo dự án Capacitor Android
+        run: |
+          npm init -y
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npx cap init "MathBoard 880" "com.yobro.mathboard880" --web-dir www
+          npx cap add android
+          npx cap sync android
+
+      - name: Tự động tạo icon app từ 1797669248059.png
+        run: |
+          mkdir -p assets
+          cp 1797669248059.png assets/icon.png
+          npx @capacitor/assets generate --android
+
+      - name: Build file APK (Debug)
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Tải file APK lên Artifacts để download
+        uses: actions/upload-artifact@v4
+        with:
+          name: MathBoard-880-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
